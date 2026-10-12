@@ -1,19 +1,91 @@
-import { app, shell, BrowserWindow, ipcMain } from 'electron'
+import { app, shell, BrowserWindow, nativeImage, Menu } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
+import { initDatabase, closeDatabase } from './database'
+import { registerIpcHandlers } from './ipc'
+import { startReminderScheduler, stopReminderScheduler } from './reminderService'
 
-function createWindow(): void {
-  // Create the browser window.
+// Set app name globally before ready
+app.name = '时序'
+
+function setupApplicationMenu(): void {
+  const isMac = process.platform === 'darwin'
+  const appSubmenu: Electron.MenuItemConstructorOptions[] = [
+    { role: 'about', label: '关于 时序' },
+    { type: 'separator' },
+    { role: 'services', label: '服务' },
+    { type: 'separator' },
+    { role: 'hide', label: '隐藏 时序' },
+    { role: 'hideOthers', label: '隐藏其他' },
+    { role: 'unhide', label: '显示全部' },
+    { type: 'separator' },
+    { role: 'quit', label: '退出 时序' }
+  ]
+
+  const editSubmenu: Electron.MenuItemConstructorOptions[] = [
+    { role: 'undo', label: '撤销' },
+    { role: 'redo', label: '重做' },
+    { type: 'separator' },
+    { role: 'cut', label: '剪切' },
+    { role: 'copy', label: '复制' },
+    { role: 'paste', label: '粘贴' },
+    { role: 'selectAll', label: '全选' }
+  ]
+
+  const viewSubmenu: Electron.MenuItemConstructorOptions[] = [
+    { role: 'reload', label: '重新加载' },
+    { role: 'forceReload', label: '强制重新加载' },
+    { role: 'toggleDevTools', label: '切换开发者工具' },
+    { type: 'separator' },
+    { role: 'resetZoom', label: '实际大小' },
+    { role: 'zoomIn', label: '放大' },
+    { role: 'zoomOut', label: '缩小' },
+    { type: 'separator' },
+    { role: 'togglefullscreen', label: '全屏' }
+  ]
+
+  const windowSubmenu: Electron.MenuItemConstructorOptions[] = [
+    { role: 'minimize', label: '最小化' },
+    { role: 'zoom', label: '缩放' },
+    ...(isMac
+      ? [
+          { type: 'separator' as const },
+          { role: 'front' as const, label: '前置全部窗口' },
+          { type: 'separator' as const },
+          { role: 'window' as const, label: '窗口' }
+        ]
+      : [{ role: 'close' as const, label: '关闭' }])
+  ]
+
+  const template: Electron.MenuItemConstructorOptions[] = [
+    ...(isMac ? [{ label: '时序', submenu: appSubmenu }] : []),
+    { label: '编辑', submenu: editSubmenu },
+    { label: '视图', submenu: viewSubmenu },
+    { label: '窗口', submenu: windowSubmenu }
+  ]
+
+  const menu = Menu.buildFromTemplate(template)
+  Menu.setApplicationMenu(menu)
+}
+
+function createWindow(): BrowserWindow {
   const mainWindow = new BrowserWindow({
-    width: 900,
-    height: 670,
+    title: '时序',
+    width: 1100,
+    height: 780,
+    minWidth: 900,
+    minHeight: 620,
     show: false,
     autoHideMenuBar: true,
-    ...(process.platform === 'linux' ? { icon } : {}),
+    titleBarStyle: 'hiddenInset', // clean macOS window style
+    trafficLightPosition: { x: 16, y: 16 },
+    icon,
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
-      sandbox: false
+      sandbox: false,
+      contextIsolation: true,
+      nodeIntegration: false
     }
   })
 
@@ -26,49 +98,74 @@ function createWindow(): void {
     return { action: 'deny' }
   })
 
-  // HMR for renderer base on electron-vite cli.
-  // Load the remote URL for development or the local html file for production.
+  // HMR for renderer based on electron-vite cli
   if (is.dev && process.env['ELECTRON_RENDERER_URL']) {
     mainWindow.loadURL(process.env['ELECTRON_RENDERER_URL'])
   } else {
     mainWindow.loadFile(join(__dirname, '../renderer/index.html'))
   }
+
+  return mainWindow
 }
 
-// This method will be called when Electron has finished
-// initialization and is ready to create browser windows.
-// Some APIs can only be used after this event occurs.
 app.whenReady().then(() => {
-  // Set app user model id for windows
-  electronApp.setAppUserModelId('com.electron')
+  app.setName('时序')
+  electronApp.setAppUserModelId('com.timeflow.app')
 
-  // Default open or close DevTools by F12 in development
-  // and ignore CommandOrControl + R in production.
-  // see https://github.com/alex8088/electron-toolkit/tree/master/packages/utils
+  // Set up macOS and system menu
+  setupApplicationMenu()
+
+  // Set macOS Dock icon in development or runtime
+  if (process.platform === 'darwin') {
+    app.setAboutPanelOptions({
+      applicationName: '时序',
+      applicationVersion: '1.0.0',
+      copyright: 'Copyright © 2026 时序'
+    })
+
+    if (app.dock) {
+      try {
+        const dockIcon = nativeImage.createFromPath(icon)
+        if (!dockIcon.isEmpty()) {
+          app.dock.setIcon(dockIcon)
+        } else {
+          app.dock.setIcon(icon)
+        }
+      } catch (err) {
+        console.warn('Failed to set dock icon:', err)
+      }
+    }
+  }
+
+  // Initialize SQLite database
+  initDatabase()
+
+  // Register all IPC handlers
+  registerIpcHandlers()
+
+  // Start reminder scheduler
+  startReminderScheduler()
+
   app.on('browser-window-created', (_, window) => {
     optimizer.watchWindowShortcuts(window)
   })
 
-  // IPC test
-  ipcMain.on('ping', () => console.log('pong'))
-
   createWindow()
 
   app.on('activate', function () {
-    // On macOS it's common to re-create a window in the app when the
-    // dock icon is clicked and there are no other windows open.
-    if (BrowserWindow.getAllWindows().length === 0) createWindow()
+    if (BrowserWindow.getAllWindows().length === 0) {
+      createWindow()
+    }
   })
 })
 
-// Quit when all windows are closed, except on macOS. There, it's common
-// for applications and their menu bar to stay active until the user quits
-// explicitly with Cmd + Q.
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') {
     app.quit()
   }
 })
 
-// In this file you can include the rest of your app's specific main process
-// code. You can also put them in separate files and require them here.
+app.on('before-quit', () => {
+  stopReminderScheduler()
+  closeDatabase()
+})
