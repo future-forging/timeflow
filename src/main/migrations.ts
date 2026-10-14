@@ -92,6 +92,22 @@ export const migrations: Migration[] = [
         // Column may already exist
       }
     }
+  },
+  {
+    version: 3,
+    name: 'add_occurrence_overrides',
+    up: (db: DatabaseSync) => {
+      try {
+        db.exec(`ALTER TABLE task_occurrences ADD COLUMN description_override TEXT;`)
+      } catch {
+        // Column may already exist
+      }
+      try {
+        db.exec(`ALTER TABLE task_occurrences ADD COLUMN title_override TEXT;`)
+      } catch {
+        // Column may already exist
+      }
+    }
   }
 ]
 

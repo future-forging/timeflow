@@ -29,11 +29,15 @@ export function registerIpcHandlers(): void {
   })
 
   ipcMain.handle('task:create', async (_, input: CreateTaskInput) => {
-    return createTask(input)
+    const res = createTask(input)
+    checkReminders()
+    return res
   })
 
   ipcMain.handle('task:update', async (_, taskId: string, input: UpdateTaskInput) => {
-    return updateTask(taskId, input)
+    const res = updateTask(taskId, input)
+    checkReminders()
+    return res
   })
 
   ipcMain.handle('task:complete', async (_, taskId: string, occurrenceDate: string) => {

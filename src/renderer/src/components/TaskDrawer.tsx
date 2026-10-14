@@ -16,7 +16,8 @@ import {
   ColorPicker,
   Tooltip,
   message,
-  Alert
+  Alert,
+  Modal
 } from 'antd'
 import { PlusOutlined, SoundOutlined } from '@ant-design/icons'
 import dayjs from 'dayjs'
@@ -24,6 +25,7 @@ import { SOUND_OPTIONS, playReminderSound } from '../utils/sound'
 import type {
   CreateTaskInput,
   Priority,
+  RecurringUpdateScope,
   RepeatEndType,
   RepeatType,
   Tag,
@@ -85,6 +87,9 @@ export const TaskDrawer: React.FC<TaskDrawerProps> = ({
   const [submitting, setSubmitting] = useState(false)
   const [newTagName, setNewTagName] = useState('')
   const [newTagColor, setNewTagColor] = useState(PRESET_COLORS[0])
+  const [recurringModalVisible, setRecurringModalVisible] = useState(false)
+  const [recurringScope, setRecurringScope] = useState<RecurringUpdateScope>('this_instance')
+  const [pendingPayload, setPendingPayload] = useState<UpdateTaskInput | null>(null)
 
   // Watch form fields for dynamic visibility and validations
   const repeatType = Form.useWatch('repeat_type', form)
@@ -199,6 +204,12 @@ export const TaskDrawer: React.FC<TaskDrawerProps> = ({
       }
 
       if (task) {
+        if (task.isRecurring) {
+          setPendingPayload(commonPayload as UpdateTaskInput)
+          setRecurringScope('this_instance')
+          setRecurringModalVisible(true)
+          return
+        }
         await window.api.updateTask(task.taskId, commonPayload as UpdateTaskInput)
         message.success('任务更新成功')
       } else {
@@ -218,8 +229,31 @@ export const TaskDrawer: React.FC<TaskDrawerProps> = ({
     }
   }
 
+  const handleConfirmRecurringSave = async () => {
+    if (!task || !pendingPayload) return
+    try {
+      setSubmitting(true)
+      const updatePayload: UpdateTaskInput = {
+        ...pendingPayload,
+        scope: recurringScope,
+        occurrence_date: task.occurrenceDate
+      }
+      await window.api.updateTask(task.taskId, updatePayload)
+      setRecurringModalVisible(false)
+      setPendingPayload(null)
+      message.success('循环任务更新成功')
+      onSaved()
+      onClose()
+    } catch (err: unknown) {
+      message.error((err as Error).message || '保存任务失败')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
   return (
-    <Drawer
+    <>
+      <Drawer
       title={task ? '编辑任务' : '新建任务'}
       placement="right"
       width={480}
@@ -452,15 +486,17 @@ export const TaskDrawer: React.FC<TaskDrawerProps> = ({
               />
             </Form.Item>
 
-            <Form.Item name="reminder_sound" label="提示音效">
-              <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                <Select
-                  style={{ flex: 1 }}
-                  options={SOUND_OPTIONS.map((s) => ({
-                    label: `${s.label} (${s.description})`,
-                    value: s.value
-                  }))}
-                />
+            <Form.Item label="提示音效">
+              <Space.Compact style={{ width: '100%' }}>
+                <Form.Item name="reminder_sound" noStyle>
+                  <Select
+                    style={{ flex: 1 }}
+                    options={SOUND_OPTIONS.map((s) => ({
+                      label: `${s.label} (${s.description})`,
+                      value: s.value
+                    }))}
+                  />
+                </Form.Item>
                 <Button
                   icon={<SoundOutlined />}
                   onClick={() => {
@@ -470,11 +506,60 @@ export const TaskDrawer: React.FC<TaskDrawerProps> = ({
                 >
                   试听
                 </Button>
-              </div>
+              </Space.Compact>
             </Form.Item>
           </>
         )}
       </Form>
     </Drawer>
+
+    <Modal
+      title="循环任务修改确认"
+      open={recurringModalVisible}
+      onCancel={() => {
+        setRecurringModalVisible(false)
+        setPendingPayload(null)
+      }}
+      onOk={handleConfirmRecurringSave}
+      okText="确定保存"
+      cancelText="取消"
+      destroyOnClose
+      confirmLoading={submitting}
+    >
+      <p style={{ color: '#57606a', marginBottom: 16 }}>
+        您正在编辑一个循环任务。请选择本次修改的影响范围：
+      </p>
+      <Radio.Group
+        value={recurringScope}
+        onChange={(e) => setRecurringScope(e.target.value)}
+        style={{ display: 'flex', flexDirection: 'column', gap: 12, width: '100%' }}
+      >
+        <Radio value="this_instance">
+          <div>
+            <span style={{ fontWeight: 600 }}>仅修改本次任务 ({task?.occurrenceDate})</span>
+            <div style={{ fontSize: 12, color: '#8c959f', marginTop: 2 }}>
+              只更新当前日期的具体内容/说明，历史已完成记录与未来计划不受影响（推荐）
+            </div>
+          </div>
+        </Radio>
+        <Radio value="this_and_following">
+          <div>
+            <span style={{ fontWeight: 600 }}>修改本次及后续所有任务</span>
+            <div style={{ fontSize: 12, color: '#8c959f', marginTop: 2 }}>
+              从 {task?.occurrenceDate} 开始应用新内容，之前的历史记录完整保留
+            </div>
+          </div>
+        </Radio>
+        <Radio value="all">
+          <div>
+            <span style={{ fontWeight: 600 }}>修改全部任务（含过去所有历史）</span>
+            <div style={{ fontSize: 12, color: '#8c959f', marginTop: 2 }}>
+              全局统一更新该循环任务的所有历史与未来记录
+            </div>
+          </div>
+        </Radio>
+      </Radio.Group>
+    </Modal>
+    </>
   )
 }

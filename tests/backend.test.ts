@@ -380,6 +380,57 @@ async function runTests() {
     assert(tagTasksResult.completed.some((t) => t.taskId === tCompleted.id), 'tCompleted should be in completed')
     console.log('✓ getTagTasks segregation verified.\n')
 
+    // 21. Recurring Task single-instance description override
+    console.log('[Test 21] Recurring Task single-instance description override...')
+    const recurringTask = createTask({
+      title: '每日站会复盘',
+      description: '通用模板说明：汇总今天遇到的阻碍',
+      priority: 'medium',
+      planned_date: '2026-10-10',
+      repeat_type: 'daily'
+    })
+
+    // Day 1: complete with original template
+    completeTask(recurringTask.id, '2026-10-10')
+
+    // Day 2 (2026-10-11): user modifies today's specific note with scope: 'this_instance'
+    updateTask(recurringTask.id, {
+      description: '今日具体产出：完成了支付模块对账接口',
+      scope: 'this_instance',
+      occurrence_date: '2026-10-11'
+    })
+
+    // Verify day 1 instance (2026-10-10) still has original template description
+    const instancesDay1 = getTaskInstances('2026-10-10', '2026-10-10')
+    const instDay1 = instancesDay1.find((i) => i.taskId === recurringTask.id)!
+    assert(instDay1, 'Day 1 instance should exist')
+    assert.strictEqual(
+      instDay1.description,
+      '通用模板说明：汇总今天遇到的阻碍',
+      'Historical instance must NOT be modified'
+    )
+
+    // Verify day 2 instance (2026-10-11) has the overridden description
+    const instancesDay2 = getTaskInstances('2026-10-11', '2026-10-11')
+    const instDay2 = instancesDay2.find((i) => i.taskId === recurringTask.id)!
+    assert(instDay2, 'Day 2 instance should exist')
+    assert.strictEqual(
+      instDay2.description,
+      '今日具体产出：完成了支付模块对账接口',
+      'Target instance must have override description'
+    )
+
+    // Verify day 3 instance (2026-10-12) still has original template description
+    const instancesDay3 = getTaskInstances('2026-10-12', '2026-10-12')
+    const instDay3 = instancesDay3.find((i) => i.taskId === recurringTask.id)!
+    assert(instDay3, 'Day 3 instance should exist')
+    assert.strictEqual(
+      instDay3.description,
+      '通用模板说明：汇总今天遇到的阻碍',
+      'Future instance must NOT be modified'
+    )
+    console.log('✓ Recurring Task single-instance description override verified.\n')
+
     console.log('============================================')
     console.log('🎉 ALL BACKEND TESTS PASSED SUCCESSFULLY! 🎉')
     console.log('============================================\n')

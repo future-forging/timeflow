@@ -56,7 +56,7 @@ export function App(): React.JSX.Element {
           message: `任务到期提醒：${data.title}`,
           description: `截止时间：${data.deadline}`,
           placement: 'topRight',
-          duration: 6
+          duration: 0
         })
       })
       return () => {

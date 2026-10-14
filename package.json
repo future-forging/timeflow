@@ -1,7 +1,7 @@
 {
   "name": "timeflow",
   "productName": "时序",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "时序 - 个人轻量桌面任务管理工具",
   "main": "./out/main/index.js",
   "author": "example.com",

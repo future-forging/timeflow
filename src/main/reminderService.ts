@@ -43,11 +43,12 @@ export function checkReminders(): void {
 
       // Calculate target trigger time
       const advance = inst.remindBeforeMinutes || 0
-      const deadlineDateTime = dayjs(`${inst.occurrenceDate} ${inst.deadlineTime}`)
+      const targetDate = inst.deadlineDate || inst.occurrenceDate
+      const deadlineDateTime = dayjs(`${targetDate} ${inst.deadlineTime}`)
       const triggerTime = deadlineDateTime.subtract(advance, 'minute')
 
-      // Check if it's time to remind: triggered within the past 30 minutes
-      if (now.isAfter(triggerTime) && now.diff(triggerTime, 'minute') <= 30) {
+      // Check if it's time to remind: triggered within the past 60 minutes
+      if (now.isAfter(triggerTime) && now.diff(triggerTime, 'minute') <= 60) {
         // Send system notification
         sendNotification(inst.title, inst.deadline || inst.deadlineTime, inst.reminderSound)
 
@@ -98,7 +99,7 @@ export function sendNotification(title: string, deadline: string, sound?: string
   }
 }
 
-export function startReminderScheduler(intervalMs = 30000): void {
+export function startReminderScheduler(intervalMs = 10000): void {
   if (reminderTimer) {
     clearInterval(reminderTimer)
   }

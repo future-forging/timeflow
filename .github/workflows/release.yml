@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, windows-latest]
+        os: [macos-latest, windows-latest, ubuntu-latest]
 
     steps:
       - name: Checkout code
@@ -52,3 +52,27 @@ jobs:
         run: |
           pnpm run build
           npx electron-builder --win --publish always
+
+      - name: Build and Package Linux
+        if: matrix.os == 'ubuntu-latest'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          pnpm run build
+          npx electron-builder --linux --publish always
+
+  publish-notes:
+    name: Publish Release Notes
+    needs: release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Update GitHub Release Notes
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -f RELEASE_NOTES.md ]; then
+            gh release edit ${{ github.ref_name }} --title "时序 (TimeFlow) ${{ github.ref_name }}" --notes-file RELEASE_NOTES.md --draft=false || true
+          fi

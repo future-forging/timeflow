@@ -39,6 +39,8 @@ export interface TaskRecord {
   deleted_at_utc: string | null
 }
 
+export type RecurringUpdateScope = 'this_instance' | 'this_and_following' | 'all'
+
 export interface TaskOccurrenceRecord {
   task_id: string
   occurrence_date: string // YYYY-MM-DD
@@ -46,6 +48,8 @@ export interface TaskOccurrenceRecord {
   completed_at_utc: string | null
   completed_local_date: string | null // YYYY-MM-DD
   reminded_at_utc: string | null
+  description_override?: string | null
+  title_override?: string | null
   updated_at_utc: string
 }
 
@@ -55,6 +59,8 @@ export interface TaskInstance {
   occurrenceKey: string // `${taskId}_${occurrenceDate}`
   title: string
   description: string | null
+  descriptionOverride?: string | null
+  titleOverride?: string | null
   priority: Priority
   plannedDate: string
   deadlineDate: string | null
@@ -110,6 +116,8 @@ export interface UpdateTaskInput {
   remind_before_minutes?: number | null
   reminder_sound?: string | null
   tag_ids?: string[]
+  scope?: RecurringUpdateScope
+  occurrence_date?: string
 }
 
 export interface ActivitySummary {

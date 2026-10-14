@@ -179,17 +179,42 @@ export function updateTask(taskId: string, input: UpdateTaskInput): TaskRecord {
   )
   const completedCount = (countStmt.get(taskId) as { count: number }).count
 
-  // If rule changed and has history on a recurring task: split into a new series to preserve history
-  if (ruleChanged && completedCount > 0 && existing.repeat_type !== 'none') {
-    // Check if today has a completed instance
-    const todayOccStmt = db.prepare(
-      'SELECT status FROM task_occurrences WHERE task_id = ? AND occurrence_date = ?'
-    )
-    const todayOcc = todayOccStmt.get(taskId, today) as { status: string } | undefined
-    const todayCompleted = todayOcc?.status === 'completed'
+  // 1. Single occurrence override for recurring tasks (scope: 'this_instance')
+  if (input.scope === 'this_instance' && input.occurrence_date) {
+    const titleOverride =
+      input.title !== undefined && input.title.trim() !== existing.title ? input.title.trim() : null
+    const descOverride =
+      input.description !== undefined ? input.description : null
 
-    // Split date: if today already completed, start tomorrow; otherwise today
-    const splitDate = todayCompleted ? dayjs(today).add(1, 'day').format('YYYY-MM-DD') : today
+    const occStmt = db.prepare(`
+      INSERT INTO task_occurrences (
+        task_id, occurrence_date, status, description_override, title_override, updated_at_utc
+      ) VALUES (?, ?, 'pending', ?, ?, ?)
+      ON CONFLICT(task_id, occurrence_date) DO UPDATE SET
+        description_override = excluded.description_override,
+        title_override = excluded.title_override,
+        updated_at_utc = excluded.updated_at_utc
+    `)
+    occStmt.run(taskId, input.occurrence_date, descOverride, titleOverride, nowUtc)
+
+    // Reset reminder timestamp for this occurrence if reminder/deadline changed
+    if (input.deadline_time !== undefined || input.reminder_enabled !== undefined) {
+      db.prepare(`
+        UPDATE task_occurrences SET reminded_at_utc = NULL, updated_at_utc = ?
+        WHERE task_id = ? AND occurrence_date = ?
+      `).run(nowUtc, taskId, input.occurrence_date)
+    }
+
+    return getTaskById(taskId)!
+  }
+
+  const isRecurring = existing.repeat_type !== 'none'
+  const isThisAndFollowing = input.scope === 'this_and_following' && isRecurring && !!input.occurrence_date
+
+  // If rule changed and has history on a recurring task, OR user explicitly requested this_and_following:
+  if (((ruleChanged && completedCount > 0) || isThisAndFollowing) && isRecurring) {
+    // Check if occurrence date has a completed instance
+    const splitDate = input.occurrence_date || today
     const oldEffectiveUntil = dayjs(splitDate).subtract(1, 'day').format('YYYY-MM-DD')
 
     // Close old series effective until date
@@ -318,6 +343,18 @@ export function updateTask(taskId: string, input: UpdateTaskInput): TaskRecord {
     for (const tagId of input.tag_ids) {
       insertTag.run(taskId, tagId)
     }
+  }
+
+  // Reset today's reminder status if deadline or reminder settings were modified
+  if (
+    input.deadline_time !== undefined ||
+    input.reminder_enabled !== undefined ||
+    input.remind_before_minutes !== undefined
+  ) {
+    db.prepare(`
+      UPDATE task_occurrences SET reminded_at_utc = NULL, updated_at_utc = ?
+      WHERE task_id = ? AND occurrence_date = ?
+    `).run(nowUtc, taskId, today)
   }
 
   return getTaskById(taskId)!
@@ -450,12 +487,20 @@ export function getTaskInstances(
           const deadlineTime = task.deadline_time
           const deadline = deadlineTime ? `${deadlineDate} ${deadlineTime}` : deadlineDate
 
+          const occTitle = occ.title_override || task.title
+          const occDesc =
+            occ.description_override !== undefined && occ.description_override !== null
+              ? occ.description_override
+              : task.description
+
           instances.push({
             taskId: task.id,
             occurrenceDate: occ.occurrence_date,
             occurrenceKey: occKey,
-            title: task.title,
-            description: task.description,
+            title: occTitle,
+            description: occDesc,
+            titleOverride: occ.title_override ?? null,
+            descriptionOverride: occ.description_override ?? null,
             priority: task.priority as Priority,
             plannedDate: task.planned_date,
             deadlineDate,
@@ -493,12 +538,20 @@ export function getTaskInstances(
       const deadline = deadlineTime ? `${deadlineDate} ${deadlineTime}` : deadlineDate
       const isOverdue = isInstanceOverdue(status, deadlineDate, deadlineTime, currentDate, currentTime)
 
+      const occTitle = occ && occ.title_override ? occ.title_override : task.title
+      const occDesc =
+        occ && occ.description_override !== undefined && occ.description_override !== null
+          ? occ.description_override
+          : task.description
+
       instances.push({
         taskId: task.id,
         occurrenceDate: d,
         occurrenceKey: occKey,
-        title: task.title,
-        description: task.description,
+        title: occTitle,
+        description: occDesc,
+        titleOverride: occ?.title_override ?? null,
+        descriptionOverride: occ?.description_override ?? null,
         priority: task.priority as Priority,
         plannedDate: task.planned_date,
         deadlineDate,
@@ -737,12 +790,20 @@ export function getTagTasks(tagId: string): TagTasksResult {
         const deadlineTime = parentTask.deadline_time
         const deadline = deadlineTime ? `${deadlineDate} ${deadlineTime}` : deadlineDate
 
+        const occTitle = occ.title_override || parentTask.title
+        const occDesc =
+          occ.description_override !== undefined && occ.description_override !== null
+            ? occ.description_override
+            : parentTask.description
+
         completed.push({
           taskId: parentTask.id,
           occurrenceDate: occ.occurrence_date,
           occurrenceKey: `${parentTask.id}_${occ.occurrence_date}`,
-          title: parentTask.title,
-          description: parentTask.description,
+          title: occTitle,
+          description: occDesc,
+          titleOverride: occ.title_override ?? null,
+          descriptionOverride: occ.description_override ?? null,
           priority: parentTask.priority as Priority,
           plannedDate: parentTask.planned_date,
           deadlineDate,
@@ -822,12 +883,20 @@ export function getTagTasks(tagId: string): TagTasksResult {
         const deadline = deadlineTime ? `${deadlineDate} ${deadlineTime}` : deadlineDate
         const isOverdue = isInstanceOverdue('pending', deadlineDate, deadlineTime, today, currentTime)
 
+        const occTitle = occ && occ.title_override ? occ.title_override : task.title
+        const occDesc =
+          occ && occ.description_override !== undefined && occ.description_override !== null
+            ? occ.description_override
+            : task.description
+
         const inst: TaskInstance = {
           taskId: task.id,
           occurrenceDate: d,
           occurrenceKey: occKey,
-          title: task.title,
-          description: task.description,
+          title: occTitle,
+          description: occDesc,
+          titleOverride: occ?.title_override ?? null,
+          descriptionOverride: occ?.description_override ?? null,
           priority: task.priority as Priority,
           plannedDate: task.planned_date,
           deadlineDate,

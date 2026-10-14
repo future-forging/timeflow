@@ -119,7 +119,7 @@ app.whenReady().then(() => {
   if (process.platform === 'darwin') {
     app.setAboutPanelOptions({
       applicationName: '时序',
-      applicationVersion: '1.0.0',
+      applicationVersion: app.getVersion(),
       copyright: 'Copyright © 2026 时序'
     })
 
