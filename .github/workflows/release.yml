@@ -37,14 +37,16 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Prepare Apple Notarization API Key (if configured)
-        if: matrix.os == 'macos-latest' && secrets.APPLE_API_KEY_BASE64 != ''
+        if: matrix.os == 'macos-latest'
         env:
           APPLE_API_KEY_BASE64: ${{ secrets.APPLE_API_KEY_BASE64 }}
         run: |
-          mkdir -p "$RUNNER_TEMP/apple"
-          printf '%s' "$APPLE_API_KEY_BASE64" | tr -d '\r\n ' | base64 -d > "$RUNNER_TEMP/apple/AuthKey.p8"
-          chmod 600 "$RUNNER_TEMP/apple/AuthKey.p8"
-          echo "APPLE_API_KEY=$RUNNER_TEMP/apple/AuthKey.p8" >> "$GITHUB_ENV"
+          if [ -n "$APPLE_API_KEY_BASE64" ]; then
+            mkdir -p "$RUNNER_TEMP/apple"
+            printf '%s' "$APPLE_API_KEY_BASE64" | tr -d '\r\n ' | base64 -d > "$RUNNER_TEMP/apple/AuthKey.p8"
+            chmod 600 "$RUNNER_TEMP/apple/AuthKey.p8"
+            echo "APPLE_API_KEY=$RUNNER_TEMP/apple/AuthKey.p8" >> "$GITHUB_ENV"
+          fi
 
       - name: Build and Package macOS
         if: matrix.os == 'macos-latest'
