@@ -145,6 +145,30 @@ export interface TagTasksResult {
   overdue: TaskInstance[]
 }
 
+export type UpdatePhase =
+  | 'idle'
+  | 'checking'
+  | 'available'
+  | 'not-available'
+  | 'downloading'
+  | 'downloaded'
+  | 'error'
+
+export interface UpdateState {
+  phase: UpdatePhase
+  currentVersion: string
+  latestVersion?: string
+  releaseNotes?: string
+  releaseDate?: string
+  progress?: number
+  bytesPerSecond?: number
+  transferred?: number
+  total?: number
+  errorMessage?: string
+  canAutoUpdate: boolean
+  isSignatureError?: boolean
+}
+
 export interface ElectronApi {
   getTaskInstances: (startDate: string, endDate: string, tagIds?: string[]) => Promise<TaskInstance[]>
   getTodayTasks: (tagIds?: string[]) => Promise<TodayTasksResult>
@@ -160,4 +184,12 @@ export interface ElectronApi {
   deleteTag: (id: string) => Promise<boolean>
   getActivitySummary: () => Promise<ActivitySummary>
   onInAppNotification: (callback: (payload: { title: string; deadline: string; sound?: string | null }) => void) => () => void
+  getAppVersion: () => Promise<string>
+  getUpdateState: () => Promise<UpdateState>
+  checkForUpdates: () => Promise<UpdateState>
+  downloadUpdate: () => Promise<boolean>
+  quitAndInstallUpdate: () => Promise<void>
+  openReleasesPage: () => Promise<void>
+  onUpdateStatusChange: (callback: (state: UpdateState) => void) => () => void
+  onOpenUpdateModal: (callback: () => void) => () => void
 }

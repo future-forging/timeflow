@@ -3,6 +3,7 @@ import { electronAPI } from '@electron-toolkit/preload'
 import type {
   CreateTaskInput,
   ElectronApi,
+  UpdateState,
   UpdateTaskInput
 } from '../shared/types'
 
@@ -54,6 +55,38 @@ const api: ElectronApi = {
     ipcRenderer.on('in-app-notification', handler)
     return () => {
       ipcRenderer.removeListener('in-app-notification', handler)
+    }
+  },
+
+  getAppVersion: () => ipcRenderer.invoke('app:getVersion'),
+
+  getUpdateState: () => ipcRenderer.invoke('updater:getState'),
+
+  checkForUpdates: () => ipcRenderer.invoke('updater:check'),
+
+  downloadUpdate: () => ipcRenderer.invoke('updater:download'),
+
+  quitAndInstallUpdate: () => ipcRenderer.invoke('updater:install'),
+
+  openReleasesPage: () => ipcRenderer.invoke('updater:openReleases'),
+
+  onUpdateStatusChange: (callback: (state: UpdateState) => void) => {
+    const handler = (_: Electron.IpcRendererEvent, state: UpdateState): void => {
+      callback(state)
+    }
+    ipcRenderer.on('updater:status-changed', handler)
+    return () => {
+      ipcRenderer.removeListener('updater:status-changed', handler)
+    }
+  },
+
+  onOpenUpdateModal: (callback: () => void) => {
+    const handler = (): void => {
+      callback()
+    }
+    ipcRenderer.on('updater:open-modal', handler)
+    return () => {
+      ipcRenderer.removeListener('updater:open-modal', handler)
     }
   }
 }

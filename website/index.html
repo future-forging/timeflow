@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>时序 TimeFlow — 本地优先轻量桌面任务管理工具</title>
+  <meta name="description" content="时序 (TimeFlow) 是一款面向个人的本地优先轻量桌面任务管理工具，支持 macOS 与 Windows。聚焦今日待办、日历规划与工作足迹闭环。">
+  <meta property="og:title" content="时序 TimeFlow — 所期有时，所行有迹。">
+  <meta property="og:description" content="面向个人的本地优先轻量桌面任务管理工具，支持 macOS 与 Windows。">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#f6f8fa">
+  <link rel="icon" type="image/png" href="./assets/icon-128.png">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./config.js" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden">跳到主要内容</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand">
+        <img
+          src="./assets/icon-128.png"
+          alt="时序应用图标"
+          width="30"
+          height="30"
+          fetchpriority="high"
+          class="brand-logo"
+        >
+        <span class="brand-name">时序</span>
+        <span class="brand-en" lang="en">TimeFlow</span>
+      </a>
+
+      <nav class="site-nav" aria-label="主导航">
+        <ul class="nav-list">
+          <li><a href="#preview">界面预览</a></li>
+          <li><a href="#features">核心特性</a></li>
+          <li><a href="#download">下载</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <a
+          id="nav-github-link"
+          href="https://github.com/future-forging/timeflow"
+          target="_blank"
+          rel="noreferrer"
+          class="github-pill"
+        >
+          <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="currentColor">
+            <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+          </svg>
+          <span>GitHub</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- First Screen: Hero -->
+    <section id="top" class="hero">
+      <div class="container hero-inner">
+        <div class="hero-badge">
+          <span class="badge-dot" aria-hidden="true"></span>
+          <span>开源免费 · 本地优先</span>
+        </div>
+
+        <h1 class="hero-title">所期有时，所行有迹。</h1>
+
+        <p class="hero-subtitle">
+          一款克制、专注的个人本地优先桌面任务管理工具。
+          从今日待办、日历规划到工作足迹热力图，构建安排、执行与回看的轻量闭环。
+        </p>
+
+        <div class="hero-cta">
+          <a id="primary-download-btn" href="#download" class="btn btn-primary">
+            <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 3v10m0 0-3.5-3.5M10 13l3.5-3.5M4 16h12"/>
+            </svg>
+            <span id="primary-download-label">立即下载桌面版</span>
+          </a>
+        </div>
+
+        <p class="hero-meta">
+          支持 macOS (Apple Silicon / Intel) 与 Windows 10/11
+        </p>
+      </div>
+    </section>
+
+    <!-- Showcase Stage: Visible at bottom of Hero, pops up smoothly on scroll -->
+    <section id="preview" class="preview-section">
+      <div class="container">
+        <div class="showcase-stage" id="showcase-stage">
+          <div class="window-shell">
+          <div class="window-chrome">
+            <div class="window-dots" aria-hidden="true">
+              <span class="dot dot-red"></span>
+              <span class="dot dot-yellow"></span>
+              <span class="dot dot-green"></span>
+            </div>
+            <div class="window-title">时序</div>
+            <div class="window-spacer" aria-hidden="true"></div>
+          </div>
+
+          <div class="app-frame">
+            <aside class="mock-sidebar" aria-label="界面预览视图切换">
+              <div class="mock-brand">
+                <img src="./assets/icon-128.png" alt="" width="22" height="22">
+                <span>时序</span>
+              </div>
+
+              <div class="mock-tabs" role="tablist" aria-label="功能视图">
+                <button
+                  type="button"
+                  role="tab"
+                  id="tab-today"
+                  aria-selected="true"
+                  aria-controls="panel-today"
+                  class="mock-nav-item active"
+                  data-tab="today"
+                >
+                  <svg aria-hidden="true" viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2.5" y="2.5" width="13" height="13" rx="2.5"/>
+                    <path d="m6 9.2 2 2 4-4.2"/>
+                  </svg>
+                  <span>今日待办</span>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  id="tab-calendar"
+                  aria-selected="false"
+                  aria-controls="panel-calendar"
+                  class="mock-nav-item"
+                  data-tab="calendar"
+                >
+                  <svg aria-hidden="true" viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2.5" y="3.5" width="13" height="12" rx="2"/>
+                    <path d="M6 2v3M12 2v3M2.5 7.5h13"/>
+                  </svg>
+                  <span>日历视图</span>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  id="tab-activity"
+                  aria-selected="false"
+                  aria-controls="panel-activity"
+                  class="mock-nav-item"
+                  data-tab="activity"
+                >
+                  <svg aria-hidden="true" viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2.5 14.5h13"/>
+                    <path d="M4.5 11.5 7.5 8l3 2.2 3.5-4.7"/>
+                  </svg>
+                  <span>工作足迹</span>
+                </button>
+              </div>
+
+              <div class="mock-divider" aria-hidden="true"></div>
+
+              <div class="mock-tags-header">
+                <span>标签</span>
+                <span aria-hidden="true">+</span>
+              </div>
+              <ul class="mock-tag-list">
+                <li><span class="tag-dot" style="--dot-color: #f5222d;"></span>产品规划</li>
+                <li><span class="tag-dot" style="--dot-color: #eb2f96;"></span>项目推进</li>
+                <li><span class="tag-dot" style="--dot-color: #1677ff;"></span>学习研究</li>
+                <li><span class="tag-dot" style="--dot-color: #722ed1;"></span>技术研发</li>
+                <li><span class="tag-dot" style="--dot-color: #13c2c2;"></span>日常习惯</li>
+                <li><span class="tag-dot" style="--dot-color: #faad14;"></span>深度阅读</li>
+              </ul>
+
+              <div class="mock-sidebar-footer">
+                <div class="mock-update-pill">
+                  <span class="mock-update-left">
+                    <svg aria-hidden="true" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M8 2.5v7m0 0-2.5-2.5M8 9.5l2.5-2.5M3 12.5h10"/>
+                    </svg>
+                    <span>检测到新版本</span>
+                  </span>
+                  <span class="mock-update-dot" aria-hidden="true"></span>
+                </div>
+              </div>
+            </aside>
+
+            <div class="mock-main">
+              <!-- Panel 1: Today (Faithful to actual desktop screenshot) -->
+              <div id="panel-today" role="tabpanel" aria-labelledby="tab-today" class="mock-panel active">
+                <div class="mock-today-header">
+                  <div>
+                    <h2 class="mock-heading">今日待办</h2>
+                    <p class="mock-subheading">2026年12月21日 星期一</p>
+                  </div>
+                  <div class="mock-today-actions">
+                    <div class="mock-progress-wrap">
+                      <span class="mock-progress-text" id="demo-progress-text">已完成 8/12 (67%)</span>
+                      <div class="mock-progress-track" aria-hidden="true">
+                        <div class="mock-progress-fill" id="demo-progress-fill" style="--progress-pct: 67%;"></div>
+                      </div>
+                    </div>
+                    <span class="mock-new-btn" aria-hidden="true">+ 新建任务</span>
+                  </div>
+                </div>
+
+                <div class="mock-subtabs" aria-hidden="true">
+                  <span class="mock-subtab is-active" id="demo-pending-tab">待完成 (4)</span>
+                  <span class="mock-subtab is-overdue">已逾期 (1)</span>
+                  <span class="mock-subtab" id="demo-done-tab">已完成 (8)</span>
+                </div>
+
+                <ul class="mock-task-list" id="demo-task-list">
+                  <li class="mock-task-card">
+                    <button type="button" class="demo-check" aria-pressed="false" aria-label="切换任务状态：版本发布前回归验收">
+                      <span class="check-box" aria-hidden="true"></span>
+                      <span class="task-content">
+                        <span class="task-title-row">
+                          <span class="task-name">版本发布前回归验收</span>
+                          <span class="prio-tag prio-high">高</span>
+                        </span>
+                        <span class="task-desc">完成 macOS 签名公证检查、自动更新弹窗与本地数据库迁移验证</span>
+                        <span class="task-meta-row">
+                          <span class="task-date">
+                            <svg aria-hidden="true" viewBox="0 0 14 14" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.3">
+                              <circle cx="7" cy="7" r="5.5"/>
+                              <path d="M7 4v3l2 1.2" stroke-linecap="round"/>
+                            </svg>
+                            <span>2026-12-21</span>
+                          </span>
+                          <span class="tag-chip chip-pink">项目推进</span>
+                          <span class="tag-chip chip-purple">技术研发</span>
+                        </span>
+                      </span>
+                    </button>
+                  </li>
+
+                  <li class="mock-task-card">
+                    <button type="button" class="demo-check" aria-pressed="false" aria-label="切换任务状态：梳理季度复盘与个人计划">
+                      <span class="check-box" aria-hidden="true"></span>
+                      <span class="task-content">
+                        <span class="task-title-row">
+                          <span class="task-name">梳理季度复盘与下一阶段计划</span>
+                          <span class="prio-tag prio-mid">中</span>
+                        </span>
+                        <span class="task-desc">结合近三个月工作足迹数据，整理核心目标与节奏调整清单</span>
+                        <span class="task-meta-row">
+                          <span class="task-date">
+                            <svg aria-hidden="true" viewBox="0 0 14 14" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.3">
+                              <circle cx="7" cy="7" r="5.5"/>
+                              <path d="M7 4v3l2 1.2" stroke-linecap="round"/>
+                            </svg>
+                            <span>2026-12-21</span>
+                          </span>
+                          <span class="tag-chip chip-blue">学习研究</span>
+                          <span class="tag-chip chip-orange">深度阅读</span>
+                        </span>
+                      </span>
+                    </button>
+                  </li>
+
+                  <li class="mock-task-card">
+                    <button type="button" class="demo-check" aria-pressed="false" aria-label="切换任务状态：完善循环任务历史隔离文档">
+                      <span class="check-box" aria-hidden="true"></span>
+                      <span class="task-content">
+                        <span class="task-title-row">
+                          <span class="task-name">完善开源仓库 README 与使用说明</span>
+                          <span class="prio-tag prio-mid">中</span>
+                        </span>
+                        <span class="task-desc">补充多平台构建步骤、本地数据目录说明以及贡献指南</span>
+                        <span class="task-meta-row">
+                          <span class="task-date">
+                            <svg aria-hidden="true" viewBox="0 0 14 14" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.3">
+                              <circle cx="7" cy="7" r="5.5"/>
+                              <path d="M7 4v3l2 1.2" stroke-linecap="round"/>
+                            </svg>
+                            <span>2026-12-22</span>
+                          </span>
+                          <span class="tag-chip chip-blue">学习研究</span>
+                          <span class="tag-chip chip-purple">技术研发</span>
+                        </span>
+                      </span>
+                    </button>
+                  </li>
+
+                  <li class="mock-task-card">
+                    <button type="button" class="demo-check" aria-pressed="false" aria-label="切换任务状态：晚间 40 分钟有氧与拉伸">
+                      <span class="check-box" aria-hidden="true"></span>
+                      <span class="task-content">
+                        <span class="task-title-row">
+                          <span class="task-name">晚间 40 分钟有氧运动与拉伸</span>
+                          <span class="prio-tag prio-mid">中</span>
+                        </span>
+                        <span class="task-desc">每周一、三、五循环打卡，保持精力稳定</span>
+                        <span class="task-meta-row">
+                          <span class="task-date">
+                            <svg aria-hidden="true" viewBox="0 0 14 14" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.3">
+                              <circle cx="7" cy="7" r="5.5"/>
+                              <path d="M7 4v3l2 1.2" stroke-linecap="round"/>
+                            </svg>
+                            <span>2026-12-21</span>
+                          </span>
+                          <span class="tag-chip chip-cyan">日常习惯</span>
+                        </span>
+                      </span>
+                    </button>
+                  </li>
+                </ul>
+              </div>
+
+              <!-- Panel 2: Calendar -->
+              <div id="panel-calendar" role="tabpanel" aria-labelledby="tab-calendar" class="mock-panel" hidden>
+                <div class="mock-today-header">
+                  <div>
+                    <h2 class="mock-heading">日历视图</h2>
+                    <p class="mock-subheading">2026年12月 · 提前展开未来循环任务，历史记录严格隔离</p>
+                  </div>
+                  <div class="mock-seg" aria-hidden="true">
+                    <span class="mock-seg-item active">月视图</span>
+                    <span class="mock-seg-item">周视图</span>
+                  </div>
+                </div>
+
+                <div class="mock-calendar-grid" aria-label="示例月度日历排期">
+                  <div class="cal-dow">一</div>
+                  <div class="cal-dow">二</div>
+                  <div class="cal-dow">三</div>
+                  <div class="cal-dow">四</div>
+                  <div class="cal-dow">五</div>
+                  <div class="cal-dow">六</div>
+                  <div class="cal-dow">日</div>
+
+                  <div class="cal-cell"><span class="cal-day">14</span><span class="cal-pill done">晨间复盘</span><span class="cal-pill done">有氧运动</span></div>
+                  <div class="cal-cell"><span class="cal-day">15</span><span class="cal-pill done">晨间复盘</span></div>
+                  <div class="cal-cell"><span class="cal-day">16</span><span class="cal-pill done">晨间复盘</span><span class="cal-pill done">技术分享</span></div>
+                  <div class="cal-cell"><span class="cal-day">17</span><span class="cal-pill done">晨间复盘</span><span class="cal-pill done">深度阅读</span></div>
+                  <div class="cal-cell"><span class="cal-day">18</span><span class="cal-pill done">阶段复盘</span><span class="cal-pill done">有氧运动</span></div>
+                  <div class="cal-cell"><span class="cal-day">19</span><span class="cal-pill done">周末整理</span></div>
+                  <div class="cal-cell"><span class="cal-day">20</span><span class="cal-pill done">深度阅读</span></div>
+
+                  <div class="cal-cell is-today"><span class="cal-day">21</span><span class="cal-pill">回归验收</span><span class="cal-pill">季度复盘</span><span class="cal-pill">有氧运动</span></div>
+                  <div class="cal-cell"><span class="cal-day">22</span><span class="cal-pill">开源文档</span><span class="cal-pill">晨间复盘</span></div>
+                  <div class="cal-cell"><span class="cal-day">23</span><span class="cal-pill">晨间复盘</span><span class="cal-pill">有氧运动</span></div>
+                  <div class="cal-cell"><span class="cal-day">24</span><span class="cal-pill">晨间复盘</span><span class="cal-pill">深度阅读</span></div>
+                  <div class="cal-cell"><span class="cal-day">25</span><span class="cal-pill">版本复盘</span><span class="cal-pill">有氧运动</span></div>
+                  <div class="cal-cell"><span class="cal-day">26</span><span class="cal-pill">周末整理</span></div>
+                  <div class="cal-cell"><span class="cal-day">27</span><span class="cal-pill">深度阅读</span></div>
+
+                  <div class="cal-cell"><span class="cal-day">28</span><span class="cal-pill">晨间复盘</span><span class="cal-pill">有氧运动</span></div>
+                  <div class="cal-cell"><span class="cal-day">29</span><span class="cal-pill">晨间复盘</span></div>
+                  <div class="cal-cell"><span class="cal-day">30</span><span class="cal-pill">年终总结</span><span class="cal-pill">有氧运动</span></div>
+                  <div class="cal-cell"><span class="cal-day">31</span><span class="cal-pill">跨年规划</span></div>
+                  <div class="cal-cell is-muted"><span class="cal-day">1</span><span class="cal-pill">新年目标</span></div>
+                  <div class="cal-cell is-muted"><span class="cal-day">2</span></div>
+                  <div class="cal-cell is-muted"><span class="cal-day">3</span><span class="cal-pill">深度阅读</span></div>
+                </div>
+              </div>
+
+              <!-- Panel 3: Activity Footprint -->
+              <div id="panel-activity" role="tabpanel" aria-labelledby="tab-activity" class="mock-panel" hidden>
+                <div class="mock-today-header">
+                  <div>
+                    <h2 class="mock-heading">工作足迹</h2>
+                    <p class="mock-subheading">回看每一天的专注与坚持，让长期主义清晰可见</p>
+                  </div>
+                </div>
+
+                <div class="mock-stats-row">
+                  <div class="stat-box">
+                    <span class="stat-label">累计完成任务</span>
+                    <span class="stat-value">316</span>
+                  </div>
+                  <div class="stat-box">
+                    <span class="stat-label">活跃打卡天数</span>
+                    <span class="stat-value">74 <small>天</small></span>
+                  </div>
+                  <div class="stat-box">
+                    <span class="stat-label">本周完成</span>
+                    <span class="stat-value">23</span>
+                  </div>
+                </div>
+
+                <div class="heatmap-card">
+                  <div class="heatmap-title-row">
+                    <span>近 26 周任务完成热力图</span>
+                    <div class="heatmap-legend" aria-hidden="true">
+                      <span>少</span>
+                      <span class="hm-cell l0"></span>
+                      <span class="hm-cell l1"></span>
+                      <span class="hm-cell l2"></span>
+                      <span class="hm-cell l3"></span>
+                      <span class="hm-cell l4"></span>
+                      <span>多</span>
+                    </div>
+                  </div>
+                  <div id="demo-heatmap" class="heatmap-grid" role="img" aria-label="展示近 26 周任务完成频率的工作足迹热力图"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Core Features: Compact 4-Column Row -->
+    <section id="features" class="features-section">
+      <div class="container">
+        <div class="section-header reveal-item">
+          <h2>为日常高频使用而打磨</h2>
+          <p>没有冗余噪音，打开即记录，做完即回看。</p>
+        </div>
+
+        <ul class="feature-grid">
+          <li class="feature-card reveal-item">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="14" height="14" rx="3"/>
+                <path d="m7 10.2 2 2 4.2-4.4"/>
+              </svg>
+            </div>
+            <h3>今日待办</h3>
+            <p>待完成、已逾期、已完成清晰分区，支持优先级、截止提醒与多标签筛选。</p>
+          </li>
+
+          <li class="feature-card reveal-item">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 10a6 6 0 1 1-1.76-4.24"/>
+                <path d="M16 4v3.5h-3.5"/>
+              </svg>
+            </div>
+            <h3>循环与历史隔离</h3>
+            <p>完整支持各类循环规则；修改今日或后续排期时，历史完成记录绝不被篡改。</p>
+          </li>
+
+          <li class="feature-card reveal-item">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="4" height="4" rx="1"/>
+                <rect x="8.5" y="3" width="4" height="4" rx="1"/>
+                <rect x="14" y="3" width="3" height="4" rx="1"/>
+                <rect x="3" y="8.5" width="4" height="4" rx="1"/>
+                <rect x="8.5" y="8.5" width="4" height="4" rx="1"/>
+                <rect x="3" y="14" width="4" height="3" rx="1"/>
+              </svg>
+            </div>
+            <h3>工作足迹热力图</h3>
+            <p>对齐 GitHub 规范的自适应热力图，直观回看每一天的专注投入与坚持。</p>
+          </li>
+
+          <li class="feature-card reveal-item">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <ellipse cx="10" cy="5.5" rx="6.5" ry="2.5"/>
+                <path d="M3.5 5.5v9c0 1.4 2.9 2.5 6.5 2.5s6.5-1.1 6.5-2.5v-9"/>
+                <path d="M3.5 10c0 1.4 2.9 2.5 6.5 2.5s6.5-1.1 6.5-2.5"/>
+              </svg>
+            </div>
+            <h3>本地优先 · 自动更新</h3>
+            <p>基于原生 SQLite 离线存储，免账号零订阅；支持应用内平滑升级与数据迁移。</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Download Section: Sleek Horizontal List -->
+    <section id="download" class="download-section">
+      <div class="container">
+        <div class="download-wrap reveal-item">
+          <div class="section-header download-header">
+            <span class="section-eyebrow">桌面客户端</span>
+            <h2>下载时序</h2>
+            <p>免费开源，选择适合你设备的安装包即可开始使用。</p>
+          </div>
+
+          <ul class="download-list">
+            <li class="download-row" data-platform="mac-arm64">
+              <div class="download-row-info">
+                <div class="platform-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                    <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.64-.78 1.08-1.86.96-2.94-.93.04-2.06.62-2.72 1.4-.58.68-1.1 1.79-.96 2.84 1.04.08 2.09-.52 2.72-1.3Z"/>
+                  </svg>
+                </div>
+                <div>
+                  <div class="platform-title-line">
+                    <h3>macOS (Apple Silicon)</h3>
+                    <span class="rec-tag">当前设备推荐</span>
+                  </div>
+                  <p>适用于 M1 / M2 / M3 / M4 系列芯片 Mac</p>
+                </div>
+              </div>
+              <div class="download-row-action">
+                <span class="file-hint" id="hint-mac-arm64">arm64 · .dmg</span>
+                <a
+                  id="dl-mac-arm64"
+                  href="https://github.com/future-forging/timeflow/releases/latest"
+                  class="btn btn-row"
+                >
+                  下载 DMG
+                </a>
+              </div>
+            </li>
+
+            <li class="download-row" data-platform="mac-x64">
+              <div class="download-row-info">
+                <div class="platform-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                    <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.64-.78 1.08-1.86.96-2.94-.93.04-2.06.62-2.72 1.4-.58.68-1.1 1.79-.96 2.84 1.04.08 2.09-.52 2.72-1.3Z"/>
+                  </svg>
+                </div>
+                <div>
+                  <div class="platform-title-line">
+                    <h3>macOS (Intel)</h3>
+                    <span class="rec-tag">当前设备推荐</span>
+                  </div>
+                  <p>适用于 Intel 芯片 Mac</p>
+                </div>
+              </div>
+              <div class="download-row-action">
+                <span class="file-hint" id="hint-mac-x64">x64 · .dmg</span>
+                <a
+                  id="dl-mac-x64"
+                  href="https://github.com/future-forging/timeflow/releases/latest"
+                  class="btn btn-row"
+                >
+                  下载 DMG
+                </a>
+              </div>
+            </li>
+
+            <li class="download-row" data-platform="win">
+              <div class="download-row-info">
+                <div class="platform-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                    <path d="M3 5.55 10.35 4.5v7.1H3v-6.05Zm8.25-1.18L21 3v8.6h-9.75V4.37ZM3 12.4h7.35v7.1L3 18.45V12.4Zm8.25 0H21V21l-9.75-1.37V12.4Z"/>
+                  </svg>
+                </div>
+                <div>
+                  <div class="platform-title-line">
+                    <h3>Windows</h3>
+                    <span class="rec-tag">当前设备推荐</span>
+                  </div>
+                  <p>适用于 Windows 10 / 11 (64 位)</p>
+                </div>
+              </div>
+              <div class="download-row-action">
+                <span class="file-hint" id="hint-win">setup · .exe</span>
+                <a
+                  id="dl-win"
+                  href="https://github.com/future-forging/timeflow/releases/latest"
+                  class="btn btn-row"
+                >
+                  下载 EXE
+                </a>
+              </div>
+            </li>
+          </ul>
+
+          <p class="download-more">
+            <a
+              id="releases-all-link"
+              href="https://github.com/future-forging/timeflow/releases"
+              target="_blank"
+              rel="noreferrer"
+            >
+              查看更多版本与更新日志 →
+            </a>
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <img src="./assets/icon-128.png" alt="" width="20" height="20" loading="lazy">
+          <span>时序 TimeFlow</span>
+        </div>
+        <div class="footer-nav">
+          <a id="footer-github" href="https://github.com/future-forging/timeflow" target="_blank" rel="noreferrer">GitHub</a>
+          <a id="footer-releases" href="https://github.com/future-forging/timeflow/releases" target="_blank" rel="noreferrer">更新日志</a>
+        </div>
+      </div>
+
+      <div class="footer-legal">
+        <p id="footer-copyright">© 2026 大连未来筑造科技有限公司 版权所有</p>
+        <p class="footer-beian">
+          <a id="footer-icp" href="https://beian.miit.gov.cn/" rel="noreferrer" target="_blank">辽ICP备2025069085号-1</a>
+          <span class="footer-sep" aria-hidden="true">|</span>
+          <a
+            id="footer-police"
+            href="https://beian.mps.gov.cn/#/query/webSearch?code=21021702000840"
+            rel="noreferrer"
+            target="_blank"
+            class="police-link"
+          >
+            <img src="./assets/gongan.png" alt="" width="15" height="15" loading="lazy" class="police-icon">
+            <span id="footer-police-text">辽公网安备21021702000840号</span>
+          </a>
+        </p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

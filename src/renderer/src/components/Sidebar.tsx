@@ -4,9 +4,11 @@ import {
   CalendarOutlined,
   LineChartOutlined,
   PlusOutlined,
-  EditOutlined
+  EditOutlined,
+  CloudDownloadOutlined,
+  SyncOutlined
 } from '@ant-design/icons'
-import type { Tag } from '@shared/types'
+import type { Tag, UpdateState } from '@shared/types'
 import appLogo from '../assets/icon.png'
 
 export type NavTab = 'today' | 'calendar' | 'activity' | 'tag'
@@ -15,21 +17,36 @@ interface SidebarProps {
   activeTab: NavTab
   selectedTagId?: string | null
   tags: Tag[]
+  updateState?: UpdateState
   onChangeTab: (tab: NavTab) => void
   onSelectTag: (tagId: string) => void
   onOpenCreateTag?: () => void
   onOpenEditTag?: (tag: Tag) => void
+  onOpenUpdateModal?: () => void
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
   activeTab,
   selectedTagId,
   tags,
+  updateState,
   onChangeTab,
   onSelectTag,
   onOpenCreateTag,
-  onOpenEditTag
+  onOpenEditTag,
+  onOpenUpdateModal
 }) => {
+  const hasUpdate = updateState?.phase === 'available' || updateState?.phase === 'downloaded'
+  const isDownloading = updateState?.phase === 'downloading'
+  const isChecking = updateState?.phase === 'checking'
+
+  const versionLabel = (() => {
+    if (updateState?.phase === 'downloaded') return `重启升级 v${updateState.latestVersion}`
+    if (updateState?.phase === 'available') return `新版本 v${updateState.latestVersion}`
+    if (isDownloading) return `下载更新 ${updateState?.progress ?? 0}%`
+    if (isChecking) return '检查更新中...'
+    return updateState?.currentVersion ? `v${updateState.currentVersion}` : '检查更新'
+  })()
   return (
     <aside className="app-sidebar">
       <div className="app-brand">
@@ -124,6 +141,23 @@ export const Sidebar: React.FC<SidebarProps> = ({
           )}
         </div>
       </nav>
+
+      {onOpenUpdateModal && (
+        <div className="sidebar-footer no-drag">
+          <button
+            type="button"
+            className={`sidebar-update-btn ${hasUpdate ? 'has-update' : ''}`}
+            onClick={onOpenUpdateModal}
+            title="点击检查更新"
+          >
+            <span className="sidebar-update-left">
+              {isChecking || isDownloading ? <SyncOutlined spin /> : <CloudDownloadOutlined />}
+              <span>{versionLabel}</span>
+            </span>
+            {hasUpdate && <span className="sidebar-update-dot" />}
+          </button>
+        </div>
+      )}
     </aside>
   )
 }

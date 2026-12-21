@@ -11,8 +11,9 @@ import { ActivityPage } from './pages/ActivityPage'
 import { TagPage } from './pages/TagPage'
 import { TaskDrawer } from './components/TaskDrawer'
 import { TagEditModal } from './components/TagEditModal'
+import { UpdateModal } from './components/UpdateModal'
 import { playReminderSound } from './utils/sound'
-import type { TaskInstance, Tag } from '@shared/types'
+import type { TaskInstance, Tag, UpdateState } from '@shared/types'
 
 dayjs.locale('zh-cn')
 
@@ -32,6 +33,14 @@ export function App(): React.JSX.Element {
   const [tagModalOpen, setTagModalOpen] = useState(false)
   const [editingTag, setEditingTag] = useState<Tag | null>(null)
 
+  // Auto-updater state
+  const [updateModalOpen, setUpdateModalOpen] = useState(false)
+  const [updateState, setUpdateState] = useState<UpdateState>({
+    phase: 'idle',
+    currentVersion: '',
+    canAutoUpdate: false
+  })
+
   const [notificationApi, contextHolder] = notification.useNotification()
 
   const loadTags = useCallback(async () => {
@@ -46,6 +55,63 @@ export function App(): React.JSX.Element {
   useEffect(() => {
     loadTags()
   }, [loadTags])
+
+  // Subscribe to updater state and menu trigger
+  useEffect(() => {
+    if (!window.api?.getUpdateState) return undefined
+
+    window.api
+      .getUpdateState()
+      .then((initial) => setUpdateState(initial))
+      .catch((err) => console.error('Failed to get update state:', err))
+
+    const unsubStatus = window.api.onUpdateStatusChange((next) => {
+      setUpdateState(next)
+    })
+
+    const unsubOpen = window.api.onOpenUpdateModal(() => {
+      setUpdateModalOpen(true)
+    })
+
+    return () => {
+      unsubStatus()
+      unsubOpen()
+    }
+  }, [])
+
+  const handleOpenUpdateModal = (): void => {
+    setUpdateModalOpen(true)
+    if (
+      window.api?.checkForUpdates &&
+      (updateState.phase === 'idle' || updateState.phase === 'not-available')
+    ) {
+      void window.api.checkForUpdates()
+    }
+  }
+
+  const handleCheckForUpdates = (): void => {
+    if (window.api?.checkForUpdates) {
+      void window.api.checkForUpdates()
+    }
+  }
+
+  const handleDownloadUpdate = (): void => {
+    if (window.api?.downloadUpdate) {
+      void window.api.downloadUpdate()
+    }
+  }
+
+  const handleInstallUpdate = (): void => {
+    if (window.api?.quitAndInstallUpdate) {
+      void window.api.quitAndInstallUpdate()
+    }
+  }
+
+  const handleOpenReleasesPage = (): void => {
+    if (window.api?.openReleasesPage) {
+      void window.api.openReleasesPage()
+    }
+  }
 
   // In-app notification listener fallback
   useEffect(() => {
@@ -140,6 +206,7 @@ export function App(): React.JSX.Element {
           activeTab={activeTab}
           selectedTagId={selectedTagId}
           tags={tags}
+          updateState={updateState}
           onChangeTab={(tab) => {
             setActiveTab(tab)
             setSelectedTagId(null)
@@ -150,6 +217,7 @@ export function App(): React.JSX.Element {
           }}
           onOpenCreateTag={handleOpenCreateTag}
           onOpenEditTag={handleOpenEditTag}
+          onOpenUpdateModal={handleOpenUpdateModal}
         />
 
         {/* Main Content Area */}
@@ -210,6 +278,17 @@ export function App(): React.JSX.Element {
           onClose={() => setTagModalOpen(false)}
           onSaved={handleTagSaved}
           onDeleted={handleTagDeleted}
+        />
+
+        {/* Software Update Modal */}
+        <UpdateModal
+          open={updateModalOpen}
+          state={updateState}
+          onClose={() => setUpdateModalOpen(false)}
+          onCheck={handleCheckForUpdates}
+          onDownload={handleDownloadUpdate}
+          onInstall={handleInstallUpdate}
+          onOpenReleases={handleOpenReleasesPage}
         />
       </div>
     </ConfigProvider>

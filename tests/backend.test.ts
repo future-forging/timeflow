@@ -349,18 +349,27 @@ async function runTests() {
     // 20. getTagTasks returns pending, completed, overdue
     console.log('[Test 20] getTagTasks segregation...')
     const tagSpecial = createTag('Special', '#ff4d4f')
+    const nowDate = new Date()
+    const formatLocalYmd = (d: Date): string => {
+      const y = d.getFullYear()
+      const m = String(d.getMonth() + 1).padStart(2, '0')
+      const day = String(d.getDate()).padStart(2, '0')
+      return `${y}-${m}-${day}`
+    }
+    const futureDate = new Date(nowDate.getTime() + 7 * 86400000)
+    const pastDate = new Date(nowDate.getTime() - 10 * 86400000)
     const tPending = createTask({
       title: 'Tag Pending Task',
       priority: 'medium',
-      planned_date: '2026-10-20',
+      planned_date: formatLocalYmd(futureDate),
       repeat_type: 'none',
       tag_ids: [tagSpecial.id]
     })
     const tOverdue = createTask({
       title: 'Tag Overdue Task',
       priority: 'high',
-      planned_date: '2026-10-01',
-      deadline_date: '2026-10-01',
+      planned_date: formatLocalYmd(pastDate),
+      deadline_date: formatLocalYmd(pastDate),
       deadline_time: '09:00',
       repeat_type: 'none',
       tag_ids: [tagSpecial.id]
@@ -368,11 +377,11 @@ async function runTests() {
     const tCompleted = createTask({
       title: 'Tag Completed Task',
       priority: 'low',
-      planned_date: '2026-10-10',
+      planned_date: formatLocalYmd(nowDate),
       repeat_type: 'none',
       tag_ids: [tagSpecial.id]
     })
-    completeTask(tCompleted.id, '2026-10-10')
+    completeTask(tCompleted.id, formatLocalYmd(nowDate))
 
     const tagTasksResult = getTagTasks(tagSpecial.id)
     assert(tagTasksResult.pending.some((t) => t.taskId === tPending.id), 'tPending should be in pending')

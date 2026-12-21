@@ -5,6 +5,12 @@ import icon from '../../resources/icon.png?asset'
 import { initDatabase, closeDatabase } from './database'
 import { registerIpcHandlers } from './ipc'
 import { startReminderScheduler, stopReminderScheduler } from './reminderService'
+import {
+  checkForUpdates,
+  initAutoUpdater,
+  requestOpenUpdateModal,
+  stopAutoUpdater
+} from './updaterService'
 
 // Set app name globally before ready
 app.name = '时序'
@@ -13,6 +19,13 @@ function setupApplicationMenu(): void {
   const isMac = process.platform === 'darwin'
   const appSubmenu: Electron.MenuItemConstructorOptions[] = [
     { role: 'about', label: '关于 时序' },
+    {
+      label: '检查更新...',
+      click: () => {
+        requestOpenUpdateModal()
+        void checkForUpdates(false)
+      }
+    },
     { type: 'separator' },
     { role: 'services', label: '服务' },
     { type: 'separator' },
@@ -120,7 +133,7 @@ app.whenReady().then(() => {
     app.setAboutPanelOptions({
       applicationName: '时序',
       applicationVersion: app.getVersion(),
-      copyright: 'Copyright © 2026 时序'
+      copyright: 'Copyright © 2026 大连未来筑造科技有限公司'
     })
 
     if (app.dock) {
@@ -146,6 +159,9 @@ app.whenReady().then(() => {
   // Start reminder scheduler
   startReminderScheduler()
 
+  // Initialize auto-updater
+  initAutoUpdater()
+
   app.on('browser-window-created', (_, window) => {
     optimizer.watchWindowShortcuts(window)
   })
@@ -166,6 +182,7 @@ app.on('window-all-closed', () => {
 })
 
 app.on('before-quit', () => {
+  stopAutoUpdater()
   stopReminderScheduler()
   closeDatabase()
 })

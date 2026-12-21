@@ -1,4 +1,4 @@
-import { ipcMain } from 'electron'
+import { app, ipcMain } from 'electron'
 import {
   createTask,
   updateTask,
@@ -12,6 +12,13 @@ import {
 import { listTags, createTag, updateTag, deleteTag } from './tagService'
 import { getActivitySummary } from './activityService'
 import { checkReminders } from './reminderService'
+import {
+  checkForUpdates,
+  downloadUpdate,
+  getUpdateState,
+  openReleasesPage,
+  quitAndInstallUpdate
+} from './updaterService'
 import type { CreateTaskInput, UpdateTaskInput } from '../shared/types'
 
 export function registerIpcHandlers(): void {
@@ -78,5 +85,30 @@ export function registerIpcHandlers(): void {
   ipcMain.handle('reminder:refresh', async () => {
     checkReminders()
     return true
+  })
+
+  // App info & Auto-updater
+  ipcMain.handle('app:getVersion', async () => {
+    return app.getVersion()
+  })
+
+  ipcMain.handle('updater:getState', async () => {
+    return getUpdateState()
+  })
+
+  ipcMain.handle('updater:check', async () => {
+    return checkForUpdates(false)
+  })
+
+  ipcMain.handle('updater:download', async () => {
+    return downloadUpdate()
+  })
+
+  ipcMain.handle('updater:install', async () => {
+    quitAndInstallUpdate()
+  })
+
+  ipcMain.handle('updater:openReleases', async () => {
+    await openReleasesPage()
   })
 }
