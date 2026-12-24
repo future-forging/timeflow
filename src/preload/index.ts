@@ -70,6 +70,8 @@ const api: ElectronApi = {
 
   openReleasesPage: () => ipcRenderer.invoke('updater:openReleases'),
 
+  openExternalUrl: (url: string) => ipcRenderer.invoke('app:openExternal', url),
+
   onUpdateStatusChange: (callback: (state: UpdateState) => void) => {
     const handler = (_: Electron.IpcRendererEvent, state: UpdateState): void => {
       callback(state)

@@ -4,7 +4,7 @@
 > 一款面向个人的本地优先轻量桌面任务管理工具。
 
 [![Release](https://github.com/future-forging/timeflow/actions/workflows/release.yml/badge.svg)](https://github.com/future-forging/timeflow/actions/workflows/release.yml)
-[![Version](https://img.shields.io/badge/version-v1.1.0-blue.svg)](https://github.com/future-forging/timeflow/releases)
+[![Version](https://img.shields.io/badge/version-v1.1.1-blue.svg)](https://github.com/future-forging/timeflow/releases)
 
 ---
 

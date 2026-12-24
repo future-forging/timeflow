@@ -4,7 +4,7 @@ window.TIMEFLOW_CONFIG = {
   slogan: '所期有时，所行有迹。',
   githubOwner: 'future-forging',
   githubRepo: 'timeflow',
-  fallbackVersion: '1.1.0',
+  fallbackVersion: '1.1.1',
   domain: 'futureforging.cn',
   copyright: '大连未来筑造科技有限公司',
   license: 'MIT License',

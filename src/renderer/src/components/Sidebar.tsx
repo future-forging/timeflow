@@ -6,12 +6,16 @@ import {
   PlusOutlined,
   EditOutlined,
   CloudDownloadOutlined,
-  SyncOutlined
+  SyncOutlined,
+  MessageOutlined,
+  ExportOutlined
 } from '@ant-design/icons'
 import type { Tag, UpdateState } from '@shared/types'
 import appLogo from '../assets/icon.png'
 
 export type NavTab = 'today' | 'calendar' | 'activity' | 'tag'
+
+const FEEDBACK_URL = 'https://ideahub.futureforging.cn/s/23622527'
 
 interface SidebarProps {
   activeTab: NavTab
@@ -39,6 +43,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const hasUpdate = updateState?.phase === 'available' || updateState?.phase === 'downloaded'
   const isDownloading = updateState?.phase === 'downloading'
   const isChecking = updateState?.phase === 'checking'
+
+  const handleOpenFeedback = (): void => {
+    if (window.api?.openExternalUrl) {
+      void window.api.openExternalUrl(FEEDBACK_URL)
+    } else {
+      window.open(FEEDBACK_URL, '_blank', 'noopener,noreferrer')
+    }
+  }
 
   const versionLabel = (() => {
     if (updateState?.phase === 'downloaded') return `重启升级 v${updateState.latestVersion}`
@@ -142,8 +154,20 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
       </nav>
 
-      {onOpenUpdateModal && (
-        <div className="sidebar-footer no-drag">
+      <div className="sidebar-footer no-drag">
+        <button
+          type="button"
+          className="sidebar-feedback-btn"
+          onClick={handleOpenFeedback}
+          title="打开反馈页面"
+        >
+          <span className="sidebar-update-left">
+            <MessageOutlined />
+            <span>问题反馈</span>
+          </span>
+          <ExportOutlined style={{ fontSize: 11 }} />
+        </button>
+        {onOpenUpdateModal && (
           <button
             type="button"
             className={`sidebar-update-btn ${hasUpdate ? 'has-update' : ''}`}
@@ -156,8 +180,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </span>
             {hasUpdate && <span className="sidebar-update-dot" />}
           </button>
-        </div>
-      )}
+        )}
+      </div>
     </aside>
   )
 }

@@ -362,9 +362,13 @@
   margin-top: auto;
   padding-top: 12px;
   border-top: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
-.sidebar-update-btn {
+.sidebar-update-btn,
+.sidebar-feedback-btn {
   width: 100%;
   display: flex;
   align-items: center;
@@ -381,7 +385,8 @@
   transition: all 0.15s ease;
 }
 
-.sidebar-update-btn:hover {
+.sidebar-update-btn:hover,
+.sidebar-feedback-btn:hover {
   background-color: rgba(0, 0, 0, 0.05);
   color: var(--text-main);
 }

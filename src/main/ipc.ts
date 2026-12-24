@@ -1,4 +1,4 @@
-import { app, ipcMain } from 'electron'
+import { app, ipcMain, shell } from 'electron'
 import {
   createTask,
   updateTask,
@@ -110,5 +110,13 @@ export function registerIpcHandlers(): void {
 
   ipcMain.handle('updater:openReleases', async () => {
     await openReleasesPage()
+  })
+
+  ipcMain.handle('app:openExternal', async (_, url: string) => {
+    const parsed = new URL(url)
+    if (parsed.protocol !== 'https:') {
+      throw new Error('Only HTTPS URLs are allowed')
+    }
+    await shell.openExternal(parsed.toString())
   })
 }

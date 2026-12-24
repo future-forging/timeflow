@@ -190,6 +190,7 @@ export interface ElectronApi {
   downloadUpdate: () => Promise<boolean>
   quitAndInstallUpdate: () => Promise<void>
   openReleasesPage: () => Promise<void>
+  openExternalUrl: (url: string) => Promise<void>
   onUpdateStatusChange: (callback: (state: UpdateState) => void) => () => void
   onOpenUpdateModal: (callback: () => void) => () => void
 }
